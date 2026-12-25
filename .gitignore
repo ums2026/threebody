@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+.venv/
+env/
+
+# Model checkpoints and bulk data: too big for git
+*.model
+*.pt
+*.pth
+data/3b69/
+results/*.csv
+!results/schema.csv
+
+# Keep figures reproducible from code, not in history
+figures/*.png
+figures/*.pdf
