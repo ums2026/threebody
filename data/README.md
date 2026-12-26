@@ -31,8 +31,10 @@ order. `03a` is three methanols.
 ## Energies
 
 - Quantity: the three-body energy only, not the total interaction energy.
-- Units: kcal/mol. The YAML file does not state this. Evidence: Cuby reports
-  dataset results in kcal/mol. TO CONFIRM against a table in the 2015 paper.
+- Units: kcal/mol. The YAML file does not state this. Evidence: page 3 of the
+  2015 paper's supporting information lists water a, b, c as -1.386, 1.084,
+  -2.416 kcal/mol (read by the author), matching `reference_value` for `01a`,
+  `01b`, `01c`. The other 66 values have not yet been compared with the paper.
 - Sign convention: from Cuby's `threebody` protocol,
   dE3 = E(ABC) - E(AB) - E(BC) - E(CA) + E(A) + E(B) + E(C).
   Negative means the three-body term stabilizes the trimer.
