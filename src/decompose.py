@@ -50,4 +50,17 @@ def find_molecules(atoms):
 
 def subsystems(trimer):
     """Return the seven pieces of a trimer, labelled."""
-    raise NotImplementedError("Write this yourself.")
+    molecules = find_molecules(trimer)
+    if len(molecules) != 3:
+        raise ValueError(f"Expected 3 molecules, found {len(molecules)}")
+    a, b, c = molecules
+
+    return {
+        "A": trimer[a],
+        "B": trimer[b],
+        "C": trimer[c],
+        "AB": trimer[a + b],
+        "AC": trimer[a + c],
+        "BC": trimer[b + c],
+        "ABC": trimer[a + b + c],
+    }
