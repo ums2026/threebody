@@ -1,19 +1,53 @@
-"""Split a trimer into the seven subsystems needed for a three-body analysis.
-
-YOU WRITE THIS. It is the core of the project.
+"""Split a trimer into the seven pieces needed for a three-body analysis.
 
 Given a trimer ABC, return: ABC, AB, AC, BC, A, B, C.
 
-Notes before you start:
-  - Decide how a molecule is identified (connectivity? explicit indices in the
-    dataset?) and write that decision down here.
-  - Subsystem geometries must be the trimer's geometries unchanged. Do not
-    relax anything.
-  - Return something that carries which subsystem it is, so results can be
-    keyed by it.
+How molecules are identified: two atoms are bonded if they are closer than the
+sum of their covalent radii plus a tolerance. Atoms joined by a chain of bonds
+belong to the same molecule. Geometries are never relaxed or changed.
 """
+
+from ase.data import covalent_radii
+
+# Extra distance allowed beyond the summed covalent radii, in angstrom.
+# Radii: Cordero et al. 2008, doi:10.1039/B801115J (via ASE).
+# Tolerance: 0.4-0.45 A is standard in crystallography.
+TOLERANCE = 0.4
+
+
+def is_bonded(atoms, i, j):
+    """Return True if atoms i and j are close enough to be bonded."""
+    distance = atoms.get_distance(i, j)
+    radius_i = covalent_radii[atoms.numbers[i]]
+    radius_j = covalent_radii[atoms.numbers[j]]
+    return distance - (radius_i + radius_j) < TOLERANCE
+
+
+def find_molecules(atoms):
+    """Return a list of molecules, each a sorted list of atom indices."""
+    molecules = []
+    used = set()
+
+    for start in range(len(atoms)):
+        if start in used:
+            continue
+
+        molecule = {start}
+        to_check = [start]
+
+        while to_check:
+            current = to_check.pop()
+            for other in range(len(atoms)):
+                if is_bonded(atoms, current, other) and other not in molecule:
+                    molecule.add(other)
+                    to_check.append(other)
+
+        used.update(molecule)
+        molecules.append(sorted(molecule))
+
+    return molecules
 
 
 def subsystems(trimer):
-    """Return the seven subsystems of a trimer, labelled."""
+    """Return the seven pieces of a trimer, labelled."""
     raise NotImplementedError("Write this yourself.")
