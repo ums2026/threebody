@@ -11,6 +11,7 @@ env/
 *.pt
 *.pth
 data/3b69/
+data/qaqua/
 results/*.csv
 !results/schema.csv
 

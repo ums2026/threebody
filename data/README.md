@@ -49,3 +49,14 @@ order. `03a` is three methanols.
     780a06ef55b70d755f136349fa37d2176ea02b184f28fbccaddc09143bc1f69b  3b69_dataset.yaml
     8375c34848929be5aca31ece476e5341c081eddc02f10a90c0bd505d7d2e587a  3b69_geometry_dictionary.yaml
     5e1edb76df7ffd0a84ba73bb7a3dbdc8296309ade1e85c0958ebc7a6cd04467b  beran/3B-69_geometries.tar.gz
+
+# data/qaqua/ (water trimers, separate from 3B-69)
+
+- Source: https://github.com/jmbowma/q-AQUA, `3b_data.xyz`, commit
+  `bea3a16163e8232d44165b76a52d6a633b202d5b`. Retrieved 2026-12-26.
+- Reference: Yu et al., J. Phys. Chem. Lett. 2022, doi:10.1021/acs.jpclett.2c00966
+- Contents: 45,332 water trimers. Load with `src/qaqua.py`.
+- Stated by the source README: energies in hartree, coordinates in angstrom, atom
+  order H H H H H H O O O, method BSSE-corrected CCSD(T)-F12a/aVTZ.
+- `src/qaqua.py` converts to kcal/mol. Convert nowhere else.
+- SHA-256: `a86e82967ba9045d92a0a387f981c543dd7cb1cf478464a06b5e57b4e2452b10`
