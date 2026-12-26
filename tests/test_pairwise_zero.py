@@ -1,18 +1,32 @@
-"""The most important test in the project.
+"""Check the splitting and the formula using energies with known answers."""
 
-A strictly pairwise-additive potential has, by construction, zero three-body
-energy. If your decomposition says otherwise, the plumbing is broken and every
-later result is a bug you will mistake for physics.
+from pathlib import Path
 
-YOU WRITE THE ASSERTION.
-"""
+from ase.calculators.lj import LennardJones
+from ase.io import read
 
-import pytest
+from src.decompose import subsystems
+from src.threebody import three_body_energy
+
+FILES = sorted(Path("data/3b69/geometries").glob("*.xyz"))
 
 
-@pytest.mark.skip(reason="write me first")
-def test_pairwise_potential_gives_zero_three_body():
-    # Build a trimer. Compute its subsystem energies with a plain
-    # Lennard-Jones potential. Assert the three-body term is zero to
-    # machine precision.
-    raise NotImplementedError
+def pairs_only_energies(path):
+    """Energies of the seven pieces when only pairs of atoms interact."""
+    energies = {}
+    for label, piece in subsystems(read(path)).items():
+        piece.calc = LennardJones(sigma=1.0, epsilon=1.0, rc=10.0)
+        energies[label] = piece.get_potential_energy()
+    return energies
+
+
+def test_pairs_only_gives_zero():
+    assert len(FILES) == 69
+    for path in FILES:
+        assert abs(three_body_energy(pairs_only_energies(path))) < 1e-9, path.name
+
+
+def test_finds_a_known_three_body_effect():
+    energies = pairs_only_energies(FILES[0])
+    energies["ABC"] += 0.5
+    assert abs(three_body_energy(energies) - 0.5) < 1e-9
