@@ -2,6 +2,11 @@
 
 Newest first. Rules below were set before calculating any MACE errors or training any model.
 
+## 2026-12-27: Predictions made before calculating errors
+"I predict MACE's RMSE on the 66 non-water trimers in 3B-69 will be about 0.1
+kcal/mol, lower than water's 0.18, because squeezed and distorted trimers are
+harder to predict."
+
 ## 2026-12-27: Prediction, made before calculating any errors
 "I predict MACE's validation RMSE on water will be 0.1 to 0.25 kcal/mol,
 because MACE was trained on accurate quantum calculations."
