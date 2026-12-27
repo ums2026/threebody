@@ -1,6 +1,23 @@
 # Decision log
 
-Newest first. Rules below were set before running MACE or training any model.
+Newest first. Rules below were set before calculating any MACE errors or training any model.
+
+## 2026-12-27: Prediction, made before calculating any errors
+"I predict MACE's validation RMSE on water will be 0.1 to 0.25 kcal/mol,
+because MACE was trained on accurate quantum calculations."
+
+## 2026-12-27: MACE runs and held-out molecules
+Decided 2026-12-26, logged 2026-12-27.
+- MACE runs in float64. Why: a three-body energy of a few kcal/mol is what is left
+  after subtracting totals near 144,000 kcal/mol. At that size float32 can only
+  step by about 0.011 kcal/mol (0.0005 eV, because MACE works in eV); float64
+  steps by about 2e-11 kcal/mol (9e-13 eV).
+- MACE runs on the q-AQUA train and validation sets only, not test or far.
+- MACE is frozen. A new network is trained on its descriptors.
+- Whole kinds of molecules are held out. Neutral 3BHET and S22(3) are the sealed
+  final exam.
+- The q-AQUA test set is a random split of water trimers, so it tests new
+  arrangements of water, not new kinds of molecules.
 
 ## 2026-12-26: model
 - Medium MACE-OFF23, chosen for its longer range and acceptable run time, before
