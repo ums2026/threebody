@@ -1,4 +1,5 @@
 import csv
+import sys
 from pathlib import Path
 
 import torch
@@ -6,12 +7,12 @@ import torch
 from src.network import CorrectionNetwork
 from src.training_data import descriptor_mean_std, load_set
 
-EPOCHS = 100
+EPOCHS = 200
 BATCH = 128
-LEARNING_RATE = 0.001
-HIDDEN = 64
-SEED = 0
-OUT = Path("results/training") / f"h{HIDDEN}_lr{LEARNING_RATE}_seed{SEED}"
+LEARNING_RATE = float(sys.argv[2])
+HIDDEN = int(sys.argv[1])
+SEED = int(sys.argv[3])
+OUT = Path("results/sweep") / f"h{HIDDEN}_lr{LEARNING_RATE}_seed{SEED}"
 
 
 def rmse(error):
@@ -27,6 +28,7 @@ mean, std = descriptor_mean_std(train)
 
 network = CorrectionNetwork(mean, std, HIDDEN)
 optimizer = torch.optim.Adam(network.parameters(), lr=LEARNING_RATE)
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, EPOCHS)
 
 print(f"MACE alone:         {rmse(validation.target):.4f}")
 print(f"average shift only: {rmse(validation.target - train.target.mean()):.4f}")
@@ -45,6 +47,7 @@ for epoch in range(1, EPOCHS + 1):
 
         total += loss.item() * len(batch)
 
+    scheduler.step()
     train_rmse = (total / len(train.target)) ** 0.5
     with torch.no_grad():
         prediction = network(validation.descriptors, validation.signs)
