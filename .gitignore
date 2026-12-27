@@ -18,3 +18,7 @@ results/*.csv
 # Keep figures reproducible from code, not in history
 figures/*.png
 figures/*.pdf
+
+# Model outputs and job logs: too big for git
+results/**/*.npz
+slurm/logs/*.out

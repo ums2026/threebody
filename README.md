@@ -33,9 +33,13 @@ Record exact versions here as you download them.
 | Model | Checkpoint file | Version / date | Source |
 | --- | --- | --- | --- |
 | MACE-OFF23 (small) | `MACE-OFF23_small.model` | Repo commit `1239aa2` (2024-04-04), the last to change this file; downloaded 2026-12-25 | [ACEsuit/mace-off](https://github.com/ACEsuit/mace-off/tree/main/mace_off23) |
+| MACE-OFF23 (medium) | `MACE-OFF23_medium.model` | Repo commit `1239aa2` (2024-04-04), the last to change this file; downloaded 2026-12-26 | [ACEsuit/mace-off](https://github.com/ACEsuit/mace-off/tree/main/mace_off23) |
 
 SHA-256 of `MACE-OFF23_small.model`:
 `165cce4cfec5a34b9c64d4ebf95de15d71106bb584b7291c8470f0749977c46f`
+
+SHA-256 of `MACE-OFF23_medium.model`:
+`4842c52ad210d6e1f84d6cf1ffa70fae25a7e0d755ed55cf223f43913f587db7`
 
 ## Layout
 
