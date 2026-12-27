@@ -1,0 +1,12 @@
+{
+  "epochs": 200,
+  "batch_size": 128,
+  "learning_rate": 0.0003,
+  "hidden_size": 128,
+  "seed": 2,
+  "learning_rate_schedule": "cosine annealing to 0 over 200 epochs",
+  "git_commit": "a8c13d7b6920bc227c4a452f7c035e7127a54822",
+  "uncommitted_changes": false,
+  "start_time": "2026-12-27T14:00:23-08:00",
+  "slurm_job": "2262262_3"
+}
