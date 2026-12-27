@@ -34,7 +34,10 @@ order. `03a` is three methanols.
 - Units: kcal/mol. The YAML file does not state this. Evidence: page 3 of the
   2015 paper's supporting information lists water a, b, c as -1.386, 1.084,
   -2.416 kcal/mol (read by the author), matching `reference_value` for `01a`,
-  `01b`, `01c`. The other 66 values have not yet been compared with the paper.
+  `01b`, `01c`. On 2026-12-27 all 69 reference
+  energies and dispersion groups were compared with the supporting information by
+  a script that read the text of the PDF, run by Claude in a separate chat. All
+  match.
 - Sign convention: from Cuby's `threebody` protocol,
   dE3 = E(ABC) - E(AB) - E(BC) - E(CA) + E(A) + E(B) + E(C).
   Negative means the three-body term stabilizes the trimer.

@@ -1,6 +1,6 @@
 # Decision log
 
-Newest first. Rules below were set before calculating any MACE errors or training any model.
+Newest first. Each entry says what was known when it was written.
 
 ## 2026-12-27: Predictions made before calculating errors
 "I predict MACE's RMSE on the 66 non-water trimers in 3B-69 will be about 0.1
