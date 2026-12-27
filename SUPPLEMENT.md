@@ -68,11 +68,18 @@ Notes:
 - `sweep.sbatch` writes its logs in `results/sweep/`, so that folder must exist
   before the job is submitted.
 - `train.py` changed after the first training run. See section 5.
+- The table describes `train.py` at `fb997c0`. It was changed later on 2026-12-27
+  to also write `settings.json` (settings, git commit, uncommitted changes, start
+  time, Slurm job) and to stop if the output folder holds a finished run. The
+  network, loss and training steps did not change. The ten runs in section 5 came
+  before this, so they have no `settings.json`.
 
 ## 2. Slurm jobs
 
 From `sacct`, all jobs it holds for this user: 93 entries, counting each array
-task as one (91 completed, 2 not). Times are cluster local time (Pacific).
+task as one (91 completed, 2 not). Times are cluster local time (Pacific). Two
+later check jobs are not in the table: 2262144 (split rerun, section 5) and
+2262156 (short test of the changed `train.py`, stopped on purpose).
 
 | Job | Script | Submitted | Started | Ended | Run time | Final state | Exit code | Node |
 |---|---|---|---|---|---|---|---|---|
@@ -240,8 +247,10 @@ The web sources were not checked again.
 
 Counts in the split file: train 30,974, validation 3,871, test 3,873, far 4,573, excluded_shape 1,775, excluded_copy 266; total 45,332.
 
-The split was not regenerated for this document, so that the script reproduces
-the file exactly has not been checked here.
+Rerun check, 2026-12-27 (Slurm job 2262144, node wheat-07): the unchanged script
+was run again with its output in a temporary folder. The new file is identical
+to `data/splits/qaqua_split.csv`, with the same SHA-256:
+`ad8011727cb74b599b4690b7dde874208e1a86c6dd7d60efefc4021ea8b4be44`.
 
 ### MACE run (job 2248514)
 
@@ -301,7 +310,8 @@ Different between runs:
   cosine schedule. Use the version from `git show fce718f:src/train.py`. It was
   started with `srun --qos=interactive --cpus-per-task=4 --mem=8G --time=01:00:00
   python -u -m src.train`.
-- `results/training/` and `results/sweep/` are not committed.
+- The `log.csv` of each run is committed. The weights (`best.pt`) and the printed
+  logs (`results/sweep/<task>.log`) are not.
 - `src/overfit.py` is a check, not one of these runs: 10 training trimers, hidden
   size 64, Adam, learning rate 0.001, 2,001 steps on all 10 at once, seed 0. It
   saves nothing, so when it was run is unknown.
