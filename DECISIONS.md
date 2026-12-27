@@ -7,6 +7,14 @@ Newest first. Rules below were set before calculating any MACE errors or trainin
 kcal/mol, lower than water's 0.18, because squeezed and distorted trimers are
 harder to predict."
 
+2026-12-27, before running the water-trained networks on 3B-69:
+"I think the water-only network will make MACE better on the 66 new trimers,
+because of the hydrogen bonds."
+- No number was given with this prediction.
+- Rule, set before running the test: a trimer counts as a hydrogen bond donor if
+  any H in it is bonded to O or N, using the bond rule below. If the reason is
+  right, donors should improve more than non-donors.
+
 ## 2026-12-27: Prediction, made before calculating any errors
 "I predict MACE's validation RMSE on water will be 0.1 to 0.25 kcal/mol,
 because MACE was trained on accurate quantum calculations."
