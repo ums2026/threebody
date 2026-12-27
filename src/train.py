@@ -1,5 +1,9 @@
 import csv
+import json
+import os
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import torch
@@ -19,7 +23,39 @@ def rmse(error):
     return (error ** 2).mean().sqrt().item()
 
 
+def git(*args):
+    """Run git in this repository and return what it prints."""
+    folder = Path(__file__).resolve().parent
+    result = subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def slurm_job():
+    """Return the job number, as array_task for array jobs, or None outside Slurm."""
+    if "SLURM_ARRAY_JOB_ID" in os.environ:
+        return f"{os.environ['SLURM_ARRAY_JOB_ID']}_{os.environ['SLURM_ARRAY_TASK_ID']}"
+    return os.environ.get("SLURM_JOB_ID")
+
+
+# log.csv is written last, so it marks a finished run.
+if (OUT / "log.csv").exists():
+    raise SystemExit(f"{OUT} already holds a finished run. Nothing was changed.")
+
+settings = {
+    "epochs": EPOCHS,
+    "batch_size": BATCH,
+    "learning_rate": LEARNING_RATE,
+    "hidden_size": HIDDEN,
+    "seed": SEED,
+    "learning_rate_schedule": f"cosine annealing to 0 over {EPOCHS} epochs",
+    "git_commit": git("rev-parse", "HEAD"),
+    "uncommitted_changes": bool(git("status", "--porcelain", "--untracked-files=no")),
+    "start_time": datetime.now().astimezone().isoformat(timespec="seconds"),
+    "slurm_job": slurm_job(),
+}
+
 OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
 torch.manual_seed(SEED)
 
 train = load_set("train")
