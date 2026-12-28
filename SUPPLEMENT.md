@@ -320,3 +320,43 @@ Different between runs:
 
 - `analysis/check_qaqua_mace.py`: seed 0 for the random rotations.
 - `tests/test_network.py`: seed 0 for the network weights and random descriptors.
+
+## 6. MACE models compared on 3B-69
+
+Added 2026-12-28. Sections 1 to 5 describe the project at `fb997c0`, before these
+runs. Where section 4 says that no job has used MACE-POLAR-1, this section replaces it.
+
+| Item | Value |
+|---|---|
+| Script | `analysis/compare_models_3b69.py`, first committed in `6e2f5ab` before it was run |
+| Command | `.venv/bin/python -m analysis.compare_models_3b69` |
+| Inputs | `data/3b69/3b69_dataset.yaml`, and `all_trimers.npz` in `results/3b69_mace/{MACE-OFF23_small,medium,MACE-OFF23_large,MACE-OFF24_medium}/` and `results/3b69_polar/medium/` |
+| Output | `reports/3b69_model_comparison.md` (both tables below) |
+| 95% ranges | 22 non-water kinds resampled whole, 10,000 times, seed 0, 2.5th to 97.5th percentile; same resamples for every model |
+| Jobs, model checksums and downloads | `reports/overnight_2026-12-27.md` |
+
+All values are in kcal/mol. Error = model minus reference.
+
+| Model | RMSE, 66 non-water | 95% range | RMSE, 3 water | Average signed error, 66 |
+|---|---|---|---|---|
+| MACE-OFF23 small | 0.435 | 0.346 to 0.519 | 0.041 | -0.001 |
+| MACE-OFF23 medium | 0.299 | 0.219 to 0.388 | 0.171 | -0.016 |
+| MACE-OFF23 large | 0.320 | 0.236 to 0.400 | 0.137 | -0.096 |
+| MACE-OFF24 medium | 0.246 | 0.179 to 0.312 | 0.137 | +0.035 |
+| MACE-POLAR-1 medium | 0.161 | 0.125 to 0.195 | 0.078 | -0.104 |
+| Guessing zero | 0.598 | 0.432 to 0.751 | 1.726 | +0.072 |
+
+| Model | RMSE minus MACE-OFF23 medium, 66 non-water | 95% range of difference |
+|---|---|---|
+| MACE-OFF23 small | +0.136 | +0.053 to +0.222 |
+| MACE-OFF23 large | +0.021 | -0.026 to +0.076 |
+| MACE-OFF24 medium | -0.053 | -0.109 to +0.015 |
+| MACE-POLAR-1 medium | -0.138 | -0.240 to -0.047 |
+| Guessing zero | +0.299 | +0.159 to +0.425 |
+
+- The MACE-OFF23 medium file holds its model name and commit (`a8c13d7`), but not the
+  model checksum or mace version, because it was made before the runner saved them.
+  The checksum in section 4 is of the model file in the cache, which is dated before
+  that run. That it is the file the run used is inferred.
+- MACE-POLAR-1 was run in one orientation only. Its three-body energy changed by up to
+  0.0074 kcal/mol when 6 of the trimers were turned. See the overnight report.
