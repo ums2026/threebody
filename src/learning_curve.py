@@ -1,8 +1,8 @@
+import argparse
 import csv
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -12,16 +12,26 @@ from src.network import CorrectionNetwork
 from src.training_data import descriptor_mean_std, load_set
 from src.training_data_3b69 import load_3b69
 
-REPEAT = int(sys.argv[1])
-NUM_KINDS = int(sys.argv[2])
-QUICK = "--quick" in sys.argv
+parser = argparse.ArgumentParser()
+parser.add_argument("repeat", type=int)
+parser.add_argument("num_kinds", type=int)
+parser.add_argument("--hidden", type=int, default=128)
+parser.add_argument("--lr", type=float, default=0.0003)
+parser.add_argument("--quick", action="store_true")
+args = parser.parse_args()
+
+REPEAT = args.repeat
+NUM_KINDS = args.num_kinds
+QUICK = args.quick
 EPOCHS = 1 if QUICK else 200
 LIMIT = 2000 if QUICK else None
 BATCH = 128
 NEW_PER_STEP = 16
-LEARNING_RATE = 0.0003
-HIDDEN = 128
+LEARNING_RATE = args.lr
+HIDDEN = args.hidden
 FOLDER = "curve_quick" if QUICK else "curve"
+if (HIDDEN, LEARNING_RATE) != (128, 0.0003):
+    FOLDER += f"_h{HIDDEN}_lr{LEARNING_RATE}"
 OUT = Path("results") / FOLDER / f"repeat{REPEAT}_kinds{NUM_KINDS:02d}"
 
 

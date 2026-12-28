@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-28: Small first network (control)
+"Small first network (control), written before any of its test errors were calculated.
+- Hidden size 22, 6,183 weights. SHIFT has 6,240.
+- The learning rate is chosen by the rule used for SHIFT: 0.0003, 0.001 or 0.003 by water validation RMSE at the last epoch, 0 new kinds, seed 0. If two are within 0.001, use the smaller.
+- My prediction: with 16 new kinds its RMSE will be greater than 0.299, because it is a small first network and it may still struggle on new molecules.
+- How we will read it at 16 new kinds: small minus the first network shows the effect of size. SHIFT minus small compares the two designs at the same size. SHIFT's inputs and scaling both differ, so this cannot separate those two. We claim a difference only if the whole 95% range is on one side of zero."
+- Known when this was written: the test results with 16 new kinds of the first network
+  (RMSE 0.287) and SHIFT (0.297), and MACE's 0.299.
+
 ## 2026-12-28: SHIFT on unseen kinds
 "SHIFT on unseen kinds, written before any test error was calculated.
 - My prediction: with 16 new kinds, SHIFT's RMSE will be 0.25, because 16 kinds is still very few.
