@@ -360,3 +360,42 @@ All values are in kcal/mol. Error = model minus reference.
   that run. That it is the file the run used is inferred.
 - MACE-POLAR-1 was run in one orientation only. Its three-body energy changed by up to
   0.0074 kcal/mol when 6 of the trimers were turned. See the overnight report.
+
+## 7. SHIFT on unseen kinds
+
+Added 2026-12-28.
+
+### Files
+
+| File | What it does | First commit |
+|---|---|---|
+| `src/shift_network.py`, `tests/test_shift_network.py` | The SHIFT network and its tests | `76dc215` |
+| `src/shift_data.py`, `tests/test_shift_data.py` | Matches each atom's four descriptor rows and scales the changes, with tests | `f776b24` |
+| `src/shift_curve.py` | Trains SHIFT on water plus some new kinds: `python -m src.shift_curve REPEAT KINDS RATE [--no-extra]` | `f776b24` |
+| `slurm/shift_lr.sbatch` | Learning rate runs, water only | `f7132ce` |
+| `slurm/shift_curve.sbatch` | Runs on unseen kinds | `0f610ca` |
+| `analysis/shift_graph.py` | Tables and `figures/shift_graph.png` (not in git): `python -m analysis.shift_graph` | `d88996f` |
+| `analysis/version2_evidence.ipynb` | Source of the physics number, 0.099 (see below) | `2fe8ce0` |
+| `reports/shift_curve.md` | Full output of `analysis/shift_graph.py` | with this section |
+
+### Jobs
+
+| Job | What it ran | Code commit | Result |
+|---|---|---|---|
+| 2270099 (6 tasks) | Learning rates 0.0003, 0.001 and 0.003, with and without extra, 0 new kinds, seed 0 | `f7132ce` | all completed |
+| 2270146 (108 tasks) | Repeats 0-10 with 0, 2, 4, 8 and 16 new kinds: with extra at 0.001, without extra at 0.0003 | `0f610ca` | all completed |
+
+- Repeat 0 with 0 new kinds comes from job 2270099 for both versions, which makes 110
+  runs. Between the two commits only a docstring in `src/shift_data.py` changed in `src/`.
+- Each job used 4 CPUs and 16 GB. Settings are in `settings.json` in each folder of
+  `results/shift/`. Those folders are not in git.
+- The learning rate rule was committed in `f7132ce`, and the prediction and test rule in
+  `d88996f`, each before the runs it covers.
+
+### The physics number
+
+- 0.099 kcal/mol is the RMSE of AIFF (polarization plus dispersion, Table S5) against
+  the CCSD(T) reference on the 66 non-water trimers. It is in the saved output of cell 7
+  of the notebook, counting from 0, with a 95% range of 0.070 to 0.124.
+- The notebook was run on another machine. It reads the supporting information PDF from a
+  path that is not in this repository, so it was not rerun here.
