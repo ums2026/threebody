@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-28: SHIFT settings and learning rate rule, written before the runs
+"SHIFT settings: hidden size 32 and squeezed size 16 are fixed in advance. The learning rate is chosen from 0.0003, 0.001 and 0.003 by the lowest water validation RMSE at the last epoch, separately with and without extra, using 0 new kinds and seed 0. If two are within 0.001, use the smaller learning rate. No 3B-69 result is used for this choice."
+
 ## 2026-12-27: Prediction for MACE-POLAR-1 medium on 3B-69, made before running it
 "My prediction for MACE-POLAR-1's error on the 66 trimers is 0.17 kcal/mol, because it includes polarization, but published tests show it still gets the effect of neighbors partly wrong. Based on a literature check with Claude, made before seeing any results."
 - Known when this was written: as in the entry below. MACE-OFF24 medium has since been
