@@ -43,11 +43,11 @@ DatasetLoader.add_multi_constructor(
     "!ruby/object:", lambda loader, suffix, node: loader.construct_mapping(node, deep=True))
 
 
-def load_mace():
+def load_mace(path=MACE):
     """Return {trimer id: (molecule from the geometry file name, three-body energy)}."""
-    with np.load(MACE) as saved:
+    with np.load(path) as saved:
         if str(saved["energy_units"]) != "kcal/mol":
-            raise ValueError(f"{MACE}: energies are not in kcal/mol")
+            raise ValueError(f"{path}: energies are not in kcal/mol")
         labels = saved["piece_labels"].tolist()
         return {trimer_id: (Path(name).stem[4:], three_body_energy(dict(zip(labels, row))))
                 for trimer_id, name, row in zip(saved["trimer_id"].tolist(),
