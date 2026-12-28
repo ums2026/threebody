@@ -18,7 +18,8 @@ FOLDERS = {
 POLAR = 0.161  # MACE-POLAR-1 medium, reports of December 28
 PHYSICS = 0.099  # AIFF, from Table S5 of the 3B-69 paper
 # PHYSICS covers the 66 non-water trimers, not all 69. Calculated from the AIFF values and the
-# CCSD(T) reference in the 3B-69 supporting information, in version2_evidence.ipynb.
+# CCSD(T) reference in the 3B-69 supporting information, in analysis/version2_evidence.ipynb
+# (cell 7, counting from 0; the row "AIFF").
 
 
 def squared_errors(folder, count, column):
