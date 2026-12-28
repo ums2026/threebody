@@ -14,9 +14,7 @@ import numpy as np
 COUNTS = [0, 2, 4, 8, 16]
 REPEATS = 11
 KINDS = [f"{number:02d}" for number in range(2, 24)]
-SMALL_RATE = None  # set to the learning rate the rule in DECISIONS.md picks
-if SMALL_RATE is None:
-    raise SystemExit("Set SMALL_RATE first, from water validation only")
+SMALL_RATE = 0.001  # picked by the rule in DECISIONS.md, from water validation only
 FOLDERS = {
     "first network": Path("results/curve"),
     "small first network": Path(f"results/curve_h22_lr{SMALL_RATE}"),
