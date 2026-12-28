@@ -47,3 +47,9 @@ Decided 2026-12-26, logged 2026-12-27.
 ## 2026-12-26: bond rule
 - Bonded if closer than summed covalent radii + 0.4 A. All 69 trimers in 3B-69
   give three molecules at 0.3, 0.4 and 0.45 A.
+
+## 2026-12-27: Learning curve, written before calculating any test errors
+- Prediction: my network will need more than 16 new kinds before it beats MACE, because
+  otherwise it will just learn recognizable patterns and not generalize.
+- Rule: it beats MACE only if its RMSE over all test predictions is lower and the
+  95% range of the difference is entirely below zero, resampling whole kinds.
