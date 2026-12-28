@@ -22,3 +22,6 @@ figures/*.pdf
 # Model outputs and job logs: too big for git
 results/**/*.npz
 slurm/logs/*.out
+
+# Second environment, for MACE-POLAR-1 only
+.venv-polar/
