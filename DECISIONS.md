@@ -2,6 +2,17 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-28: SHIFT on unseen kinds
+"SHIFT on unseen kinds, written before any test error was calculated.
+- My prediction: with 16 new kinds, SHIFT's RMSE will be 0.25, because 16 kinds is still very few.
+- Main version: SHIFT with extra, learning rate 0.001. It was better on water validation (0.0484 against 0.0840). The version without extra (learning rate 0.0003) is an ablation.
+- Main test: SHIFT minus the first network at 16 new kinds. It is a win only if the whole 95% range is below zero, resampling whole kinds. The same rule applies against MACE.
+- Control planned in advance: a small version of the first network with hidden size 22 (6,183 weights, close to SHIFT's 6,240), to separate the effect of size from the effect of the inputs. It will be run whatever SHIFT's result is.
+- Known difference: SHIFT's inputs are scaled with water and the new training kinds. The first network's were scaled with water only."
+- Known when this was written: the author had already seen the first network's test
+  results (RMSE 0.384 with 0 new kinds and 0.287 with 16). "Any test error" above
+  means any test error of SHIFT.
+
 ## 2026-12-28: SHIFT settings and learning rate rule, written before the runs
 "SHIFT settings: hidden size 32 and squeezed size 16 are fixed in advance. The learning rate is chosen from 0.0003, 0.001 and 0.003 by the lowest water validation RMSE at the last epoch, separately with and without extra, using 0 new kinds and seed 0. If two are within 0.001, use the smaller learning rate. No 3B-69 result is used for this choice."
 

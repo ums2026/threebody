@@ -76,7 +76,7 @@ def shifts_3b69(new):
 
 
 def mean_square(part):
-    """Average square of each of the 256 numbers, leaving out empty atoms."""
+    """Average square of each of the 256 numbers, over atoms that changed at all."""
     rows = part.flatten(0, -2).double()
     rows = rows[(rows != 0).any(dim=-1)]
     return (rows ** 2).mean(dim=0)
