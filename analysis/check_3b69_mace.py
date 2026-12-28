@@ -17,7 +17,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from src.decompose import find_molecules, subsystems
-from src.run_3b69_mace import MODELS, OUT, RESULTS, geometry_files, read_trimer
+from src.run_3b69_mace import OUT, geometry_files, make_runner, output_file, read_trimer
 from src.run_qaqua_mace import LABELS
 from src.threebody import three_body_energy
 
@@ -51,10 +51,7 @@ def check_file(saved, path):
         print(f"  {name} agrees with the geometry files: {saved[name].tolist() == expected}")
 
 
-def check_trimer(saved, trimer_id, size):
-    from src.runners.mace import MaceRunner
-
-    runner = MaceRunner(size)
+def check_trimer(saved, trimer_id, runner):
     trimer = read_trimer(geometry_files()[trimer_id])
     place = saved["trimer_id"].tolist().index(trimer_id)
     old = dict(zip(LABELS, saved["energies"][place].tolist()))
@@ -98,10 +95,16 @@ def check_trimer(saved, trimer_id, size):
 
 if __name__ == "__main__":
     model = sys.argv[2] if len(sys.argv) > 2 else None
-    saved_file = RESULTS / model / "all_trimers.npz" if model else OUT
+    saved_file = output_file(model) if model else OUT
     with np.load(saved_file) as archive:
         contents = {name: archive[name] for name in archive.files}
     if sys.argv[1] == "file":
         check_file(contents, saved_file)
     else:
-        check_trimer(contents, sys.argv[1], MODELS[model] if model else "medium")
+        if model:
+            runner = make_runner(model)
+        else:
+            from src.runners.mace import MaceRunner
+
+            runner = MaceRunner("medium")
+        check_trimer(contents, sys.argv[1], runner)

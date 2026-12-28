@@ -12,7 +12,8 @@ and saves nothing. It prints no energies, only whether the two runs agree.
 
 Trimers have different numbers of atoms, so descriptor rows for all trimers are
 stacked in one long table, and three label columns say what each row is.
-results/3b69_mace/<model name>/all_trimers.npz holds:
+results/3b69_mace/<model name>/all_trimers.npz (for MACE-POLAR-1,
+results/3b69_polar/medium/all_trimers.npz) holds:
     trimer_id      (69,)      01a ... 23c
     crystal        (69,)      01 ... 23
     file_name      (69,)      geometry file
@@ -43,8 +44,9 @@ from pathlib import Path
 import numpy as np
 from ase import Atoms
 
-from src.decompose import subsystems
+from src.decompose import find_molecules, subsystems
 from src.run_qaqua_mace import LABELS, save
+from src.threebody import three_body_energy
 
 GEOMETRIES = Path("data/3b69/geometries")
 RESULTS = Path("results/3b69_mace")
@@ -55,6 +57,9 @@ MODELS = {
     "MACE-OFF23_large": "large",
     "MACE-OFF24_medium": "off24_medium",
 }
+# MACE-POLAR-1 has its own runner, environment (.venv-polar) and results folder.
+POLAR_MODELS = {"MACE-POLAR-1_medium": "medium"}
+POLAR_RESULTS = Path("results/3b69_polar")
 TEST_TRIMER = "23a"  # 39 atoms, the most in 3B-69
 
 runner = None  # one per worker process, made by start_worker
@@ -82,11 +87,26 @@ def git(*args):
     return result.stdout.strip()
 
 
+def output_file(model):
+    if model in POLAR_MODELS:
+        return POLAR_RESULTS / POLAR_MODELS[model] / "all_trimers.npz"
+    return RESULTS / model / "all_trimers.npz"
+
+
+def make_runner(model):
+    """Load a model by its name in MODELS or POLAR_MODELS."""
+    if model in POLAR_MODELS:  # slow imports, so only when needed
+        from src.runners.mace_polar import MacePolarRunner
+
+        return MacePolarRunner(POLAR_MODELS[model])
+    from src.runners.mace import MaceRunner
+
+    return MaceRunner(MODELS[model])
+
+
 def start_worker(model):
     global runner
-    from src.runners.mace import MaceRunner  # slow import, so only in workers
-
-    runner = MaceRunner(MODELS[model])
+    runner = make_runner(model)
 
 
 def run_one(item):
@@ -137,6 +157,24 @@ def combine(results, files):
     }
 
 
+def test_far(trimer):
+    """Move one molecule 100 A away and print E3, which should be close to zero.
+
+    Reports numbers only, with no pass mark. E3 of the real trimer is not printed.
+    """
+    molecules = find_molecules(trimer)
+    for name, molecule in zip("ABC", molecules):
+        moved = trimer.copy()
+        moved.positions[molecule] += [100.0, 0.0, 0.0]
+        pieces = subsystems(moved)
+        energies = {label: runner.energy(pieces[label]) for label in LABELS}
+        print(f"  {name} moved 100 A: E3 {three_body_energy(energies):.1e} kcal/mol, one "
+              f"rounding step near E(ABC) is {np.spacing(abs(energies['ABC'])):.1e}")
+    for label, piece in subsystems(trimer).items():
+        charge, spin = runner.total_charge_and_spin(piece)
+        print(f"  {label:3s} sum of atomic charges {charge:.1e}, of atomic spins {spin:.1e}")
+
+
 def test_one(model):
     """Run one trimer twice with a freshly loaded model. Saves nothing."""
     item = (TEST_TRIMER, geometry_files()[TEST_TRIMER])
@@ -158,6 +196,8 @@ def test_one(model):
               f"identical {same}, largest difference {np.abs(first - second).max():.1e}")
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
     print(f"  second run {seconds:.1f} s, peak memory {peak:.2f} GB")
+    if model in POLAR_MODELS:
+        test_far(read_trimer(item[1]))
     if not passed:
         raise SystemExit("TEST FAILED")
     print("TEST PASSED")
@@ -165,14 +205,14 @@ def test_one(model):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--model", choices=[*MODELS, *POLAR_MODELS], required=True)
     parser.add_argument("--test", action="store_true", help="one trimer, twice, save nothing")
     parser.add_argument("--workers", type=int, default=1, help="trimers run at once")
     args = parser.parse_args()
     if args.test:
         test_one(args.model)
         return
-    out = RESULTS / args.model / "all_trimers.npz"
+    out = output_file(args.model)
     if out.exists():
         raise SystemExit(f"{out} already exists. Nothing was changed.")
 
