@@ -3,6 +3,7 @@
 # Submit from the project folder, giving the model name twice (job name, argument):
 #   sbatch --job-name=3b69_MACE-OFF23_small slurm/3b69_mace.sbatch MACE-OFF23_small
 #   sbatch --job-name=3b69_MACE-OFF23_large slurm/3b69_mace.sbatch MACE-OFF23_large
+#   sbatch --job-name=3b69_MACE-OFF24_medium slurm/3b69_mace.sbatch MACE-OFF24_medium
 # If the output file already exists, the run stops before changing anything.
 #SBATCH --job-name=3b69-mace
 #SBATCH --partition=normal

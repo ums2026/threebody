@@ -11,24 +11,33 @@ from mace.tools.utils import get_cache_dir
 # This file is the ONLY place where MACE energies are converted.
 EV_TO_KCAL_MOL = 96.48533212 / 4.184
 
-SIZES = ("small", "medium", "large")
+# Checkpoint name -> model file name. mace 0.3.17 downloads the MACE-OFF23 files.
+# It does not list MACE-OFF24, so that file has to be in the cache folder already, from
+# https://raw.githubusercontent.com/ACEsuit/mace-off/main/mace_off24/MACE-OFF24_medium.model
+VERSIONS = {
+    "small": "MACE-OFF23_small",
+    "medium": "MACE-OFF23_medium",
+    "large": "MACE-OFF23_large",
+    "off24_medium": "MACE-OFF24_medium",
+}
 
 
 class MaceRunner:
-    """MACE-OFF23 in float64. Energies come out in kcal/mol."""
+    """MACE-OFF23 or MACE-OFF24 in float64. Energies come out in kcal/mol."""
 
     def __init__(self, checkpoint: str, device: str = "cpu"):
-        if checkpoint not in SIZES:
-            raise ValueError(f"checkpoint must be one of {SIZES}, got {checkpoint!r}")
+        if checkpoint not in VERSIONS:
+            raise ValueError(f"checkpoint must be one of {tuple(VERSIONS)}, got {checkpoint!r}")
         self.checkpoint = checkpoint
         self.device = device
         self.name = "mace"
-        self.version = f"MACE-OFF23_{checkpoint}"
-        self.calculator = mace_off(
-            model=checkpoint, device=device, default_dtype="float64"
-        )
-        # mace_off loads this file, after downloading it if it was missing.
+        self.version = VERSIONS[checkpoint]
         self.model_file = Path(get_cache_dir()) / f"{self.version}.model"
+        # Given a path, mace_off loads that file and downloads nothing.
+        source = str(self.model_file) if checkpoint == "off24_medium" else checkpoint
+        self.calculator = mace_off(
+            model=source, device=device, default_dtype="float64"
+        )
         self.model_sha256 = hashlib.sha256(self.model_file.read_bytes()).hexdigest()
         self.mace_version = mace.__version__
 

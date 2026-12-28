@@ -49,8 +49,12 @@ from src.run_qaqua_mace import LABELS, save
 GEOMETRIES = Path("data/3b69/geometries")
 RESULTS = Path("results/3b69_mace")
 OUT = RESULTS / "medium" / "all_trimers.npz"  # the first run, used by analysis/
-# Model name -> the name mace_off knows it by. mace 0.3.17 has no MACE-OFF24.
-MODELS = {"MACE-OFF23_small": "small", "MACE-OFF23_large": "large"}
+# Model name -> the checkpoint name MaceRunner knows it by.
+MODELS = {
+    "MACE-OFF23_small": "small",
+    "MACE-OFF23_large": "large",
+    "MACE-OFF24_medium": "off24_medium",
+}
 TEST_TRIMER = "23a"  # 39 atoms, the most in 3B-69
 
 runner = None  # one per worker process, made by start_worker
