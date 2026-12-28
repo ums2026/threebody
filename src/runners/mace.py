@@ -1,6 +1,11 @@
 """MACE runner. Thin wrapper only: no physics decisions in here."""
 
+import hashlib
+from pathlib import Path
+
+import mace
 from mace.calculators import mace_off
+from mace.tools.utils import get_cache_dir
 
 # CODATA 2018: 96.48533212 kJ/mol per eV, and 1 cal = 4.184 J.
 # This file is the ONLY place where MACE energies are converted.
@@ -22,6 +27,10 @@ class MaceRunner:
         self.calculator = mace_off(
             model=checkpoint, device=device, default_dtype="float64"
         )
+        # mace_off loads this file, after downloading it if it was missing.
+        self.model_file = Path(get_cache_dir()) / f"{self.version}.model"
+        self.model_sha256 = hashlib.sha256(self.model_file.read_bytes()).hexdigest()
+        self.mace_version = mace.__version__
 
     def energy(self, atoms) -> float:
         """Total energy in kcal/mol. Does not modify atoms."""

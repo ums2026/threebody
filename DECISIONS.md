@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-27: Predictions for more MACE models on 3B-69, made before running them
+"For Set A (MACE-OFF23 small and large, plus MACE-OFF24, on 3B-69) The most accurate of these will be MACE-OFF24 medium (about 0.25), because it has the longest cutoff and more training data. Large will be close to medium, and small will be worst. For Set B (MACE-POLAR-1 on 3B-69) My prediction for MACE-POLAR-1's error on the 66 trimers is 0.17 kcal/mol, because it includes polarization, but published tests show it still gets the effect of neighbors partly wrong."
+- Known when this was written: medium MACE-OFF23 had already been run on 3B-69 and
+  compared with the reference energies. None of the models named above had been.
+- MACE-OFF24 medium was not run: mace 0.3.17 does not list it.
+
 ## 2026-12-27: Predictions made before calculating errors
 "I predict MACE's RMSE on the 66 non-water trimers in 3B-69 will be about 0.1
 kcal/mol, lower than water's 0.18, because squeezed and distorted trimers are

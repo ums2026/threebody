@@ -6,6 +6,8 @@ much they change, so a prediction can still be made before seeing any results.
 Run from the project folder, on a compute node (slurm/3b69_mace.sbatch):
     python -m analysis.check_3b69_mace file        the saved file: counts, NaN, labels
     python -m analysis.check_3b69_mace 03b         rotation and six orders, one trimer
+Both check the first medium run. Add a model name to check another one, for example:
+    python -m analysis.check_3b69_mace file MACE-OFF23_small
 """
 
 import sys
@@ -15,15 +17,15 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from src.decompose import find_molecules, subsystems
-from src.run_3b69_mace import OUT, geometry_files, read_trimer
+from src.run_3b69_mace import MODELS, OUT, RESULTS, geometry_files, read_trimer
 from src.run_qaqua_mace import LABELS
 from src.threebody import three_body_energy
 
 
-def check_file(saved):
+def check_file(saved, path):
     files = geometry_files()
     ids = saved["trimer_id"].tolist()
-    print(f"{OUT}\n  {saved['model_version']}, {saved['energy_units']}, commit {saved['commit']}")
+    print(f"{path}\n  {saved['model_version']}, {saved['energy_units']}, commit {saved['commit']}")
     print(f"  script {saved['script_blob']}, tracked files edited: {saved['uncommitted_changes']}")
     print(f"  trimers {len(ids)}, distinct {len(set(ids))}, crystals {len(set(saved['crystal']))}, "
           f"same ids as the geometry folder: {ids == list(files)}")
@@ -49,10 +51,10 @@ def check_file(saved):
         print(f"  {name} agrees with the geometry files: {saved[name].tolist() == expected}")
 
 
-def check_trimer(saved, trimer_id):
+def check_trimer(saved, trimer_id, size):
     from src.runners.mace import MaceRunner
 
-    runner = MaceRunner("medium")
+    runner = MaceRunner(size)
     trimer = read_trimer(geometry_files()[trimer_id])
     place = saved["trimer_id"].tolist().index(trimer_id)
     old = dict(zip(LABELS, saved["energies"][place].tolist()))
@@ -95,9 +97,11 @@ def check_trimer(saved, trimer_id):
 
 
 if __name__ == "__main__":
-    with np.load(OUT) as archive:
+    model = sys.argv[2] if len(sys.argv) > 2 else None
+    saved_file = RESULTS / model / "all_trimers.npz" if model else OUT
+    with np.load(saved_file) as archive:
         contents = {name: archive[name] for name in archive.files}
     if sys.argv[1] == "file":
-        check_file(contents)
+        check_file(contents, saved_file)
     else:
-        check_trimer(contents, sys.argv[1])
+        check_trimer(contents, sys.argv[1], MODELS[model] if model else "medium")

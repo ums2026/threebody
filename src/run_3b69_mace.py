@@ -4,11 +4,15 @@ Reads geometries only. Reference energies are never opened here. Uses the same
 runner, decomposition and units as src/run_qaqua_mace.py.
 
 Run from the project folder, on a compute node (slurm/3b69_mace.sbatch):
-    python -m src.run_3b69_mace --workers 8
+    python -m src.run_3b69_mace --model MACE-OFF23_small --test
+    python -m src.run_3b69_mace --model MACE-OFF23_small --workers 8
+
+--test runs one of the largest trimers twice, loading the model again each time,
+and saves nothing. It prints no energies, only whether the two runs agree.
 
 Trimers have different numbers of atoms, so descriptor rows for all trimers are
 stacked in one long table, and three label columns say what each row is.
-results/3b69_mace/medium/all_trimers.npz holds:
+results/3b69_mace/<model name>/all_trimers.npz holds:
     trimer_id      (69,)      01a ... 23c
     crystal        (69,)      01 ... 23
     file_name      (69,)      geometry file
@@ -21,13 +25,17 @@ results/3b69_mace/medium/all_trimers.npz holds:
     row_atom       (rows,)    atom number in the geometry file, from 0
     row_element    (rows,)    chemical symbol of that atom
     energy_units, model_version, commit, uncommitted_changes, script_blob
+    model_sha256, mace_version (not in the first medium run, which is in medium/)
+run_info.json, next to it, repeats the single-value entries as plain text.
 script_blob is git's fingerprint of this file as it ran. If this file is
 committed later, `git rev-parse COMMIT:src/run_3b69_mace.py` should match it.
 """
 
 import argparse
+import json
 import multiprocessing
 import os
+import resource
 import subprocess
 import time
 from pathlib import Path
@@ -39,8 +47,11 @@ from src.decompose import subsystems
 from src.run_qaqua_mace import LABELS, save
 
 GEOMETRIES = Path("data/3b69/geometries")
-OUT = Path("results/3b69_mace/medium/all_trimers.npz")
-MODEL = "medium"
+RESULTS = Path("results/3b69_mace")
+OUT = RESULTS / "medium" / "all_trimers.npz"  # the first run, used by analysis/
+# Model name -> the name mace_off knows it by. mace 0.3.17 has no MACE-OFF24.
+MODELS = {"MACE-OFF23_small": "small", "MACE-OFF23_large": "large"}
+TEST_TRIMER = "23a"  # 39 atoms, the most in 3B-69
 
 runner = None  # one per worker process, made by start_worker
 
@@ -67,11 +78,11 @@ def git(*args):
     return result.stdout.strip()
 
 
-def start_worker():
+def start_worker(model):
     global runner
     from src.runners.mace import MaceRunner  # slow import, so only in workers
 
-    runner = MaceRunner(MODEL)
+    runner = MaceRunner(MODELS[model])
 
 
 def run_one(item):
@@ -88,7 +99,17 @@ def run_one(item):
         "row_atom": [int(a) for label in LABELS for a in pieces[label].arrays["file_atom"]],
         "row_element": [s for label in LABELS for s in pieces[label].symbols],
         "version": runner.version,
+        "model_sha256": runner.model_sha256,
+        "mace_version": runner.mace_version,
     }
+
+
+def only_value(results, key):
+    """Return the value all trimers share. Stop if workers loaded different models."""
+    values = {r[key] for r in results}
+    if len(values) != 1:
+        raise ValueError(f"{key} differs between trimers: {sorted(values)}")
+    return np.array(values.pop())
 
 
 def combine(results, files):
@@ -106,16 +127,50 @@ def combine(results, files):
         "row_atom": np.array([x for r in results for x in r["row_atom"]]),
         "row_element": np.array([x for r in results for x in r["row_element"]]),
         "energy_units": np.array("kcal/mol"),
-        "model_version": np.array(results[0]["version"]),
+        "model_version": only_value(results, "version"),
+        "model_sha256": only_value(results, "model_sha256"),
+        "mace_version": only_value(results, "mace_version"),
     }
+
+
+def test_one(model):
+    """Run one trimer twice with a freshly loaded model. Saves nothing."""
+    item = (TEST_TRIMER, geometry_files()[TEST_TRIMER])
+    runs = []
+    for _ in range(2):
+        start_worker(model)
+        start = time.perf_counter()
+        runs.append(run_one(item))
+        seconds = time.perf_counter() - start
+    print(f"TEST {runs[0]['version']}  trimer {TEST_TRIMER}, {runs[0]['n_atoms']} atoms")
+    print(f"  sha256 {runs[0]['model_sha256']}  mace {runs[0]['mace_version']}")
+    passed = True
+    for name in ("energies", "descriptors"):
+        first, second = (np.asarray(r[name]) for r in runs)
+        finite = bool(np.isfinite(first).all() and np.isfinite(second).all())
+        same = np.array_equal(first, second)
+        passed = passed and finite and same and first.dtype == np.float64
+        print(f"  {name} {first.shape} {first.dtype}: no NaN or infinity {finite}, "
+              f"identical {same}, largest difference {np.abs(first - second).max():.1e}")
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
+    print(f"  second run {seconds:.1f} s, peak memory {peak:.2f} GB")
+    if not passed:
+        raise SystemExit("TEST FAILED")
+    print("TEST PASSED")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--test", action="store_true", help="one trimer, twice, save nothing")
     parser.add_argument("--workers", type=int, default=1, help="trimers run at once")
     args = parser.parse_args()
-    if OUT.exists():
-        raise SystemExit(f"{OUT} already exists. Nothing was changed.")
+    if args.test:
+        test_one(args.model)
+        return
+    out = RESULTS / args.model / "all_trimers.npz"
+    if out.exists():
+        raise SystemExit(f"{out} already exists. Nothing was changed.")
 
     # Recorded before the run, so it describes the code that is about to run.
     provenance = {
@@ -126,15 +181,17 @@ def main():
     start = time.perf_counter()
     files = geometry_files()
     # "spawn" starts clean processes. Each worker loads its own copy of the model.
-    with multiprocessing.get_context("spawn").Pool(args.workers, start_worker) as pool:
+    with multiprocessing.get_context("spawn").Pool(args.workers, start_worker, (args.model,)) as pool:
         results = pool.map(run_one, files.items(), chunksize=1)  # keeps the order
     arrays = combine(results, files) | provenance
-    save(OUT, arrays)
+    save(out, arrays)
+    info = {name: value.item() for name, value in arrays.items() if value.ndim == 0}
+    (out.parent / "run_info.json").write_text(json.dumps(info, indent=2) + "\n")
 
     print(f"host {os.uname().nodename}  model {arrays['model_version']}  commit {arrays['commit']}")
     print(f"{len(results)} trimers in {time.perf_counter() - start:.0f} s with {args.workers} workers")
     print(f"descriptors {arrays['descriptors'].shape} {arrays['descriptors'].dtype}")
-    print(f"{OUT}: {OUT.stat().st_size} bytes")
+    print(f"{out}: {out.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
