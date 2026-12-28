@@ -1,0 +1,9 @@
+{
+  "energy_units": "kcal/mol",
+  "model_version": "MACE-OFF24_medium",
+  "model_sha256": "e5ccf5837f685899811a68754e7c994393bfd1a81720393b03c643b46c70bc69",
+  "mace_version": "0.3.17",
+  "commit": "9b679bb4769e8e4c16006ee21cdf3aa54dfdf9cf",
+  "uncommitted_changes": false,
+  "script_blob": "6882cbee5acd764aa5ca9e62a70e8bf07385cb26"
+}

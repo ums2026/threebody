@@ -1,0 +1,9 @@
+{
+  "energy_units": "kcal/mol",
+  "model_version": "MACE-POLAR-1-M",
+  "model_sha256": "fab8b8713c832f31a2a853aaa22fd638be8a369cbf5095e6b3e982a18d10e93a",
+  "mace_version": "0.3.17",
+  "commit": "a14658a29ec40bcb088dc2fb28e43cfb6af0cd22",
+  "uncommitted_changes": false,
+  "script_blob": "f80c6ddbb0a80d6249f3b74b509806aeaff8bf64"
+}
