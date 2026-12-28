@@ -399,3 +399,43 @@ Added 2026-12-28.
   of the notebook, counting from 0, with a 95% range of 0.070 to 0.124.
 - The notebook was run on another machine. It reads the supporting information PDF from a
   path that is not in this repository, so it was not rerun here.
+
+## 8. Small first network (control) and first pieces of the physics model
+
+Added 2026-12-28.
+
+### Files
+
+| File | What it does | Commit |
+|---|---|---|
+| `src/learning_curve.py` | Now takes `--hidden` (default 128) and `--lr` (default 0.0003). Other values save in `results/curve_h<hidden>_lr<lr>/` | `320392b` |
+| `slurm/small_lr.sbatch` | Learning rate runs, water only | `320392b` |
+| `slurm/small_curve.sbatch` | Runs on unseen kinds | `cff329e` |
+| `analysis/control_graph.py` | Tables and `figures/control_graph.png` (not in git): `python -m analysis.control_graph` | `cff329e` |
+| `reports/control_curve.md` | Full output of `analysis/control_graph.py` | with this section |
+| `src/polarization.py`, `tests/test_polarization.py` | Three-body polarization energy from charges, dipoles and polarizabilities, with tests. Not used in any result yet | `6666cb4` |
+| `analysis/check_mace_mdp.py` | Charges and dipoles from MACE-MDP for water and formaldehyde: `python -W ignore -m analysis.check_mace_mdp` | `92489b5` |
+
+### Jobs
+
+| Job | What it ran | Code commit | Result |
+|---|---|---|---|
+| 2270776 (3 tasks) | Hidden size 22, learning rates 0.0003, 0.001 and 0.003, 0 new kinds, seed 0 | `320392b` | all completed |
+| 2270794 (54 tasks) | Hidden size 22, learning rate 0.001, repeats 0-10 with 0, 2, 4, 8 and 16 new kinds | `cff329e` | all completed |
+
+- Repeat 0 with 0 new kinds comes from job 2270776, which makes 55 runs. No file in `src/`
+  or `data/splits/` changed between the two commits.
+- Water validation RMSE at epoch 200 was 0.0585, 0.0512 and 0.0556 for the three rates in
+  the order above, so the rule in `DECISIONS.md` picked 0.001.
+- With the default settings, `src/learning_curve.py` before and after the change gave
+  identical predictions, logs and weights in a quick run (repeat 0, 8 kinds, 1 epoch).
+- Each job used 4 CPUs and 8 GB.
+
+### MACE-MDP model file
+
+| Item | Value |
+|---|---|
+| Source | https://github.com/Nilsgoe/MACE-MDP, commit `91ca3140b25a272aad79a8baece2563c166fd766`, `models/MACE-MDP.model`, downloaded 2026-12-28 |
+| Licence | Academic Software License |
+| SHA-256 | `126f8d1602549e6fa0df775c701a5119ddeb0e3738202af8e7aa736de6c2b692` |
+| Stored | `~/.cache/mace/MACE-MDP.model`, not in git |
