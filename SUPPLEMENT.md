@@ -439,3 +439,13 @@ Added 2026-12-28.
 | Licence | Academic Software License |
 | SHA-256 | `126f8d1602549e6fa0df775c701a5119ddeb0e3738202af8e7aa736de6c2b692` |
 | Stored | `~/.cache/mace/MACE-MDP.model`, not in git |
+
+## 9. Physics model (field) and TRIAD
+
+Added 2026-12-28.
+
+### Environment for the quantum calculations
+
+- Python 3.12.3, in `.venv-qc` (not in git), used only for the PySCF jobs. `.venv` was not changed.
+- Installed directly: `pyscf==2.15.1`, `numpy==2.5.5`, `scipy==1.18.1`, `pytest==9.2.0`,
+  `ase==3.30.0` (needed by the geometry loaders). Full `pip freeze`: `requirements-qc-lock.txt`.
