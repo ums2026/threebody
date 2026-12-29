@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-28: Close water trimers stay in
+"Water trimers with atoms of different molecules closer than 1.4 angstrom stay in (229 of 34,845). The 1.4 limit was only a guess to catch loader mistakes. In about 1,400 made-up water trimers with contacts of 1.0 to 1.9 angstrom, checked outside this repository, polarization stayed smooth and its largest size was 2.8 kcal/mol. Decided before any TRIAD result."
+
 ## 2026-12-28: The physics model (field) and TRIAD, written before their results
 "The physics model and TRIAD.
 - The physics model takes its inputs from a quantum calculation on each single molecule (PBE0, aug-cc-pVTZ), not from MACE-MDP. Reason: MACE-MDP puts almost nothing in the atomic charges and gives no polarizability for each atom.
