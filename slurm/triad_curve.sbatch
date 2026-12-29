@@ -7,11 +7,11 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
-#SBATCH --time=04:00:00
+#SBATCH --time=00:40:00
 #SBATCH --output=slurm/logs/%x_%A_%a.out
 
 # TRIAD on repeats 0-10 with 0, 2, 4, 8 and 16 new kinds. Tasks 0-10 are the 16-kind runs.
-# At most 40 tasks (160 CPUs) run at once, to leave room for other users.
+# At most 40 tasks run at once, to leave room for other users.
 # To print a task's command without running it:
 #   LIST=1 SLURM_ARRAY_TASK_ID=1 bash slurm/triad_curve.sbatch
 KINDS=(16 8 4 2 0)
