@@ -470,3 +470,16 @@ Submitted 2026-12-28. All ran code commit `969c886`.
   20 and 22 a polarizability of exactly 0. `src/polarization.py` divides by it, which gives
   NaN for those trimers. The 31 completed TRIAD runs all contain NaN physics energies.
 - No physics score or TRIAD error was calculated from these jobs.
+
+### Rerun after the fix for polarizabilities of exactly zero
+
+Submitted 2026-12-29. All ran code commit `2155165`, on the quantum results of the jobs above.
+
+| Job | What it ran | Result |
+|---|---|---|
+| 2291817 | `slurm/field_score.sbatch`: `results/field/`, `reports/field_score.md` | completed |
+| 2291818 (55 tasks) | `slurm/triad_curve.sbatch`: repeats 0-10 with 0, 2, 4, 8 and 16 new kinds | all completed, no NaN |
+| 2291819 | `slurm/triad_graph.sbatch`: `reports/triad_curve.md`, `figures/triad_graph.png` | completed |
+
+- 2272033 was cancelled. The unusable runs of 2272032 were moved to `results/triad_nan/`.
+- The runs in `results/triad/` and `results/triad_nan/` are not in git.
