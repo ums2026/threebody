@@ -2,6 +2,21 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-28: The physics model (field) and TRIAD, written before their results
+"The physics model and TRIAD.
+- The physics model takes its inputs from a quantum calculation on each single molecule (PBE0, aug-cc-pVTZ), not from MACE-MDP. Reason: MACE-MDP puts almost nothing in the atomic charges and gives no polarizability for each atom.
+- Each atom's share of the polarizability is fitted to how the potential around the molecule changes in an electric field. Reason: in tests outside this repository, published shares (Thole/AMOEBA) made a ring of three close waters far too strong (-4.42 kcal/mol, Hartree-Fock -1.98). Fitted shares gave -2.56. Only water energies were used for this choice.
+- Main physics model, "field": polarization + dispersion. Nothing in it is fitted to three-body energies.
+- Second physics model, "field_exchange": the same plus three-body exchange from frozen molecules. It needs a quantum step on the whole trimer, so it is reported separately.
+- Settings are fixed: damping 0.39 (AMOEBA), dispersion damping from Huang and Beran 2015. They will not change after seeing 3B-69 errors.
+- TRIAD = field + gate x network. The network is SHIFT's, with SHIFT's settings (learning rate 0.001, 200 epochs). It learns reference minus field on 5,000 water trimers plus 0, 2, 4, 8 or 16 new kinds, using the same 11 splits as before.
+- The gate is 1 on familiar trimers and falls to 0 on strange ones. How fast it falls is chosen by hiding some training kinds in turn. Test kinds are never used for this. With 0 new kinds there is nothing to choose with, so TRIAD is physics alone.
+- Rule: one model beats another only if the whole 95% range of the difference in RMSE is below zero (22 non-water kinds, whole kinds resampled 10,000 times, seed 0).
+- Main test for the physics: field against MACE medium. Go-ahead mark: RMSE below 0.15.
+- Main test for TRIAD: TRIAD against field, at 16 new kinds. Everything else is a secondary comparison.
+- TRIAD trains tonight whatever the physics scores, because the computing time is free. If field is not below 0.15, the TRIAD result is exploratory.
+- No predictions were made for these results. This is a one-time exception, decided before any of them were seen."
+
 ## 2026-12-28: Small first network (control)
 "Small first network (control), written before any of its test errors were calculated.
 - Hidden size 22, 6,183 weights. SHIFT has 6,240.
