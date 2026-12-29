@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was known when it was written.
 
+## 2026-12-29: Polarizabilities of exactly zero
+"Polarizabilities of exactly zero are kept, and the formula now handles them (21 atoms in 9 trimers). Other atoms' results do not change. Decided before any 3B-69 or TRIAD error was seen. Zero can mean the fit could not tell neighboring atoms apart, not that the atom has no electrons to shift."
+
 ## 2026-12-28: Close water trimers stay in
 "Water trimers with atoms of different molecules closer than 1.4 angstrom stay in (229 of 34,845). The 1.4 limit was only a guess to catch loader mistakes. In about 1,400 made-up water trimers with contacts of 1.0 to 1.9 angstrom, checked outside this repository, polarization stayed smooth and its largest size was 2.8 kcal/mol. Decided before any TRIAD result."
 

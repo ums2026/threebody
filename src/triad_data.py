@@ -17,6 +17,11 @@ WATER = Path("results/monomers_water/aug-cc-pvtz")
 ENOUGH_WATER = 1500
 
 
+def check(name, field):
+    if not torch.isfinite(field).all():
+        raise SystemExit(f"{int((~torch.isfinite(field)).sum())} physics energies are NaN or infinite in {name}")
+
+
 class TriadSet(NamedTuple):
     shifts: ShiftSet
     field: torch.Tensor  # the physics energy, kcal/mol
@@ -38,6 +43,7 @@ def load_new():
     field = np.array([field_energy(MONOMERS / f"{name}.npz") for name in new.trimer_id.tolist()])
     average = torch.stack([new.descriptors[i][order[:, 3]].mean(dim=0) for i, order in enumerate(orders_3b69(new))])
     field = torch.from_numpy(field)
+    check("3B-69", field)
     missing = (new.reference.double() - field).float()
     return new, TriadSet(shifts_3b69(new), field, missing, average)
 
@@ -58,6 +64,7 @@ def load_water():
         wanted = [index for role, index in chosen if role == name and index in physics]
         rows = torch.tensor([place[index] for index in wanted])
         field = torch.tensor([physics[index] for index in wanted], dtype=torch.float64)
+        check(f"water {name}", field)
         average = water.descriptors[rows][:, water_order()[:, 3]].mean(dim=1)
         small = water._replace(descriptors=water.descriptors[rows])
         missing = (water.reference[rows].double() - field).float()
