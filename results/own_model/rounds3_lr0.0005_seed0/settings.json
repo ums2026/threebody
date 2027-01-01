@@ -1,0 +1,13 @@
+{
+  "ten": false,
+  "rounds": 3,
+  "lr": 0.0005,
+  "epochs": 200,
+  "seed": 0,
+  "batch": 128,
+  "weights_used": "last epoch",
+  "git_commit": "186848e041e49d22751bd5042ccba74baf409b6b",
+  "uncommitted_changes": false,
+  "slurm_job": "2320072",
+  "slurm_task": "2"
+}
