@@ -1,18 +1,12 @@
 # Three-body errors in machine-learned interatomic potentials
 
-Three-body energy is an interaction energy that is the non-additive contribution
-arising when three atoms or molecules interact. When three particles are close together,
-each molecule's electric cloud and intermolecular forces are altered, leaving an
-additional force that either stabilizes or destabilizes the pairwise interactions between
-each of the molecules. This question matters in biology and drug discovery, because even this
-small interaction component can change drug binding (given drugs in protein pockets are 
-highly crowded and the drug is often interacting with a lot of ions at once). 
+Three-body energy is the non-additive part of the energy when three atoms or molecules interact. When three molecules are close together, each one's electron cloud is altered by the others, leaving an additional energy that either stabilizes or destabilizes the group beyond its pairwise interactions. This matters in biology and drug discovery, because even this small component can change drug binding: protein pockets are highly crowded, and a drug is often interacting with the protein, water and sometimes ions at once.
 
 # Project Purpose
 
-Measuring whether MACE-OFF23 and MACE-POLAR-1 reproduce the three-body
-contribution to intermolecular energy, benchmarked against coupled-cluster
-reference data from 3B-69.
+This project asks whether neural networks can learn three-body energies well enough to work on kinds of molecules they have never seen, or whether a simple physics model does better. Models are tested against coupled-cluster reference energies from the 3B-69 benchmark.
+
+Lower is better. Every point is tested on kinds of molecules left out of training. Bars show the 95% range from resampling the 22 kinds. SHIFT is a small network that corrects MACE. TRIAD is the physics model plus a small network.
 
 ## Results
 
@@ -30,9 +24,21 @@ Error (RMSE, kcal/mol) on 66 trimers from 22 kinds of molecules in the 3B-69 ben
 
 - **Physics against MACE-OFF23:** 0.130 lower (95% range 0.055 to 0.200 lower), so 43% lower error.
 - **Physics + network against physics alone:** 0.013 lower (95% range 0.036 lower to 0.015 higher).
-- **On water,** the network cut MACE-OFF23's error by about 75%, from 0.18 to 0.045.
 
-This means that the combination of physics principles with the model provides the lowest error.
+Adding physics clearly helped compared with MACE-OFF23. Adding a network on top of the
+physics lowered the error slightly, but not enough to be sure it helped.
+
+### A graph neural network, built here and tested on water
+
+Error on 3,871 water trimers kept out of training:
+
+| Model | What it is | Error |
+| --- | --- | --- |
+| MACE-OFF23 (medium) | Pretrained model, the baseline | 0.180 |
+| **Graph neural network** | **Trained from atom positions, with no pretrained model** | **0.049** |
+| MACE-OFF23 + network | Small network on frozen MACE | 0.045 |
+
+It has only been trained and tested on water so far, not on new kinds of molecules.
 
 ## Evaluation Framework and Testing
 
@@ -56,8 +62,10 @@ other's electrons (polarization), plus a damped Axilrod-Teller-Muto term (disper
 **Networks.** Small PyTorch networks learn what MACE or the physics model gets wrong, from
 30,974 water trimers (MACE) or 5,000 (physics) and up to 16 other kinds.
 
-**In progress.** A graph neural network trained directly on atom positions, with no
-pretrained model underneath.
+**Graph neural network.** About 33,000 weights, trained on 30,974 water trimers. Atoms send
+each other messages for three rounds, based on the distances between them. Messages fade
+smoothly to zero at 6 Å, so a molecule that is far away contributes exactly nothing. Versions
+with one, two and three rounds were compared ([src/own_model.py](src/own_model.py)).
 
 ## Run it
 
@@ -82,6 +90,13 @@ and download steps are in [data/README.md](data/README.md).
 | `reports/` | Results as they were produced |
 | `tests/` | Physics and code checks |
 | `slurm/` | Job scripts for Stanford's FarmShare cluster |
+
+## Limits
+
+- The main test has 22 kinds of molecules with three trimers each, all from one benchmark.
+- The physics model was added after seeing how MACE and the first network did on this
+  benchmark. The two unopened datasets are needed to confirm it.
+- On water, MACE-OFF23 is better than the physics model.
 
 ## Data and models
 
