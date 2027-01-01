@@ -2,11 +2,17 @@
 
 Three-body energy is the non-additive part of the energy when three atoms or molecules interact. When three molecules are close together, each one's electron cloud is altered by the others, leaving an additional energy that either stabilizes or destabilizes the group beyond its pairwise interactions. This matters in biology and drug discovery, because even this small component can change drug binding: protein pockets are highly crowded, and a drug is often interacting with the protein, water and sometimes ions at once.
 
-# Project Purpose
+## Project Purpose
 
-This project asks whether neural networks can learn three-body energies well enough to work on kinds of molecules they have never seen, or whether a simple physics model does better. Models are tested against coupled-cluster reference energies from the 3B-69 benchmark.
+This project asks whether neural networks can learn three-body energies well enough to work on
+kinds of molecules they have never seen, or whether a simple physics model does better. Models
+are tested against coupled-cluster reference energies from the 3B-69 benchmark.
 
-Lower is better. Every point is tested on kinds of molecules left out of training. Bars show the 95% range from resampling the 22 kinds. SHIFT is a small network that corrects MACE. TRIAD is the physics model plus a small network.
+![Three-body error on molecules never seen in training](figures/triad_graph.png)
+
+*Lower is better. Every point is tested on kinds of molecules left out of training. Bars show
+the 95% range from resampling the 22 kinds. SHIFT is a small network that corrects MACE.
+TRIAD is the physics model plus a small network.*
 
 ## Results
 
