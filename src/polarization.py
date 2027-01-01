@@ -20,7 +20,8 @@ def fields_between(positions, polarizabilities, molecule, damping=DAMPING):
     distance = np.where(other, distance, 1.0)
 
     size = (polarizabilities[:, None] * polarizabilities[None]) ** 0.5
-    close = damping * distance ** 3 / size
+    # An atom with no polarizability has size 0. The floor avoids 0/0 and leaves its pairs undamped.
+    close = damping * distance ** 3 / np.maximum(size, 1e-10)
     weaken3 = np.where(other, 1 - np.exp(-close), 0.0)
     weaken5 = np.where(other, 1 - (1 + close) * np.exp(-close), 0.0)
 

@@ -71,3 +71,14 @@ def test_turning_and_renaming_change_nothing():
     other = three_body_polarization(positions, charges, dipoles, polarizabilities, renamed)
     assert turned == pytest.approx(first, abs=1e-9)
     assert other == pytest.approx(first, abs=1e-9)
+
+
+def test_atom_with_exactly_zero_polarizability():
+    """Zero must give the same answer as almost zero, and never NaN."""
+    positions, charges, dipoles, polarizabilities, molecule = three_waters()
+    zero, tiny = polarizabilities.copy(), polarizabilities.copy()
+    zero[[1, 2, 3]] = 0.0  # two hydrogens in one molecule and an oxygen in another
+    tiny[[1, 2, 3]] = 1e-7
+    exact = three_body_polarization(positions, charges, dipoles, zero, molecule)
+    assert np.isfinite(exact) and abs(exact) > 0.01
+    assert exact == pytest.approx(three_body_polarization(positions, charges, dipoles, tiny, molecule), rel=1e-4)

@@ -439,3 +439,47 @@ Added 2026-12-28.
 | Licence | Academic Software License |
 | SHA-256 | `126f8d1602549e6fa0df775c701a5119ddeb0e3738202af8e7aa736de6c2b692` |
 | Stored | `~/.cache/mace/MACE-MDP.model`, not in git |
+
+## 9. Physics model (field) and TRIAD
+
+Added 2026-12-28.
+
+### Environment for the quantum calculations
+
+- Python 3.12.3, in `.venv-qc` (not in git), used only for the PySCF jobs. `.venv` was not changed.
+- Installed directly: `pyscf==2.15.1`, `numpy==2.5.5`, `scipy==1.18.1`, `pytest==9.2.0`,
+  `ase==3.30.0` (needed by the geometry loaders). Full `pip freeze`: `requirements-qc-lock.txt`.
+
+### Jobs
+
+Submitted 2026-12-28. All ran code commit `969c886`.
+
+| Job | What it ran | Result |
+|---|---|---|
+| 2272028 (68 tasks) | `slurm/monomers_3b69.sbatch`, trimers 1-68 | all completed |
+| 2272029 (68 tasks) | `slurm/exchange_3b69.sbatch`, trimers 1-68 | all completed |
+| 2272030 (60 tasks) | `slurm/monomers_water.sbatch`, 6,000 water trimers | all completed, none skipped, no NaN |
+| 2272031 | `slurm/field_score.sbatch` | failed (NaN), no predictions or score saved |
+| 2272032 (55 tasks) | `slurm/triad_curve.sbatch` | 24 failed (NaN), 31 completed but not usable |
+| 2272033 | `slurm/triad_graph.sbatch` | never started, because 2272032 had failures |
+
+- Trimer 0 of 3B-69 was run earlier the same day as a short test, for both the single
+  molecules and the exchange, with 4 CPUs and code commit `c288d69`. Only Slurm scripts
+  changed between the two commits.
+- Reason for the failures: the fit gives 21 atoms (19 H, 2 N) in 9 trimers of kinds 14, 15,
+  20 and 22 a polarizability of exactly 0. `src/polarization.py` divides by it, which gives
+  NaN for those trimers. The 31 completed TRIAD runs all contain NaN physics energies.
+- No physics score or TRIAD error was calculated from these jobs.
+
+### Rerun after the fix for polarizabilities of exactly zero
+
+Submitted 2026-12-29. All ran code commit `2155165`, on the quantum results of the jobs above.
+
+| Job | What it ran | Result |
+|---|---|---|
+| 2291817 | `slurm/field_score.sbatch`: `results/field/`, `reports/field_score.md` | completed |
+| 2291818 (55 tasks) | `slurm/triad_curve.sbatch`: repeats 0-10 with 0, 2, 4, 8 and 16 new kinds | all completed, no NaN |
+| 2291819 | `slurm/triad_graph.sbatch`: `reports/triad_curve.md`, `figures/triad_graph.png` | completed |
+
+- 2272033 was cancelled. The unusable runs of 2272032 were moved to `results/triad_nan/`.
+- The runs in `results/triad/` and `results/triad_nan/` are not in git.

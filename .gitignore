@@ -25,3 +25,6 @@ slurm/logs/*.out
 
 # Second environment, for MACE-POLAR-1 only
 .venv-polar/
+
+# Third environment, for the quantum calculations only (PySCF)
+.venv-qc/
