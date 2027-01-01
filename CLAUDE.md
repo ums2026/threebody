@@ -2,10 +2,10 @@
 
 Three-body intermolecular energy errors in machine-learned interatomic potentials.
 Question: do learned three-body corrections work on new kinds of molecules, or does
-a simple physics formula hold up better?
+a simple physics formula hold up better? How does a fine-tuned model compare to a trained
+neural network to a physics-based formula in this prediction?
+
 Benchmark: 3B-69 (69 trimers, 23 crystals). Models: MACE-OFF23, MACE-POLAR-1.
-Target output: a preprint. I am a first-year undergraduate and this work has to be
-defensible as mine in a conversation where I cannot look anything up.
 
 # Working with me
 
